@@ -1,0 +1,4 @@
+export const defaults={profile:{start:'',goal:'',calories:'',protein:'',carbs:'',fat:'',hip:''},startDate:'',sessions:{},nutrition:{},progress:{},schedule:['A','Yoga / silks','B','Recovery','C','Climbing','Recovery']};
+const db=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('strength-control',1);r.onupgradeneeded=()=>r.result.createObjectStore('app');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+export async function load(){const d=await db;return new Promise<any>((resolve,reject)=>{const r=d.transaction('app').objectStore('app').get('state');r.onsuccess=()=>resolve(r.result||defaults);r.onerror=()=>reject(r.error);});}
+export async function save(value:any){const d=await db;return new Promise<void>((resolve,reject)=>{const tx=d.transaction('app','readwrite');tx.objectStore('app').put(value,'state');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
